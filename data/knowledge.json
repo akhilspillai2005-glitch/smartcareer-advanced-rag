@@ -1,0 +1,45 @@
+[
+  {
+    "title": "Python learning foundations",
+    "text": "Python learning foundations include variables, control flow, functions, data structures, modules and handling errors. For a beginner career roadmap, practice small programs before building a data project. This is editorial study guidance, not an employment requirement.",
+    "url": "https://docs.python.org/3/tutorial/",
+    "visibility": "public",
+    "status": "editorial summary; official link"
+  },
+  {
+    "title": "SQL and data analyst study guidance",
+    "text": "A data analyst learning plan can include SQL SELECT queries, filtering, joins and aggregate functions. Practice on a dataset, validate duplicates and missing values, explain findings, and build a portfolio report. PostgreSQL documentation is a technical reference, not proof of job eligibility.",
+    "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+    "visibility": "public",
+    "status": "editorial summary; official link"
+  },
+  {
+    "title": "Fictional student A study plan",
+    "text": "FICTIONAL DEMO ONLY. Aster private Python SQL study plan: student A wants to explore data analyst work and has six weekly study hours. Suggested practice: two hours SQL joins, two hours Python data cleaning and two hours documenting a portfolio analysis. This is a fictional demonstration, not a verified assessment.",
+    "visibility": "private",
+    "owner": "student-a",
+    "mentors": [
+      "mentor-a"
+    ],
+    "status": "fictional fixture"
+  },
+  {
+    "title": "Mentor review guidance",
+    "text": "Mentor review guidance: discuss evidence with assigned students, distinguish unknown skills from low scores, review project artifacts, and agree practical learning milestones. Do not promise placement or disclose unassigned student profiles.",
+    "visibility": "roles",
+    "roles": [
+      "mentor",
+      "admin"
+    ],
+    "status": "editorial demo policy"
+  },
+  {
+    "title": "Admin knowledge review checklist",
+    "text": "Admin knowledge review checklist: check source provenance, publication or retrieval dates, career domain, access labels and obsolete requirements before approving a knowledge source. Administrative access does not automatically authorize private conversations.",
+    "visibility": "roles",
+    "roles": [
+      "admin"
+    ],
+    "status": "editorial demo policy"
+  }
+]
