@@ -1,3 +1,5 @@
+from typing import Literal
+
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -42,10 +44,12 @@ class Settings(BaseSettings):
 
     google_api_key: str = ""
     gemini_model: str = ""
-
+    gemini_model: str = ""
+    gemini_fallback_model: str = ""
     supabase_url: str = ""
     supabase_publishable_key: str = ""
     supabase_db_url: str = ""
+    retrieval_mode: Literal["tfidf", "pgvector"] = "tfidf"
 
 settings = Settings()
 
@@ -293,6 +297,11 @@ def documents() -> list[Document]:
 # --------------------------------------------------
 
 def retrieve(question: str, user: Principal):
+    if settings.retrieval_mode == "pgvector":
+        from backend.semantic_search import search
+    
+        return search(question, user, allowed, settings.supabase_db_url)
+    
     permitted = [
         document
         for document in documents()
@@ -423,7 +432,7 @@ def health():
         "auth_mode": settings.auth_mode,
         "answer_mode": settings.llm_mode,
         "retrieval": (
-            "local TF-IDF baseline; semantic embeddings pending"
+            ("Supabase pgvector" if settings.retrieval_mode == "pgvector" else "Supabase PostgreSQL + TF-IDF")
         ),
     }
 
