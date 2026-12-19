@@ -83,11 +83,16 @@ def test_categories_returns_distinct_category_rows():
     assert service.list_knowledge_categories() == ["learning", "career"]
 
 
-def test_search_rejects_invalid_limit_before_database_call():
+def test_search_rejects_invalid_limit_and_logs_rejection():
     service, connections = service_with([])
     with pytest.raises(ValueError, match="limit"):
         service.search_knowledge("Python", 99)
-    assert connections == []
+    assert len(connections) == 1
+    assert connections[0].committed
+    log_sql, log_params = connections[0].statements[-1]
+    assert log_sql == LOG_SQL
+    assert log_params[4] == "rejected"
+    assert log_params[6] == "ValueError"
 
 
 def test_search_uses_parameterized_query_and_caps_result_limit():
@@ -97,3 +102,7 @@ def test_search_uses_parameterized_query_and_caps_result_limit():
     assert "%s" in sql
     assert "Python' OR 1=1 --" not in sql
     assert params[2] == 10
+    log_sql, log_params = connections[0].statements[-1]
+    assert log_sql == LOG_SQL
+    assert log_params[4] == "success"
+    assert "Python' OR 1=1 --" in log_params[3]
