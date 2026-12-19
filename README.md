@@ -2,65 +2,69 @@
 
 **Individual Phase II internship submission · Akhil S Pillai**
 
-SmartCareer answers general questions with Gemini and grounds career guidance in documents retrieved from Supabase. The Streamlit interface shows the passages used for career questions. Demo accounts let a reviewer check that Student A's fictional private study plan is available to Student A and excluded for Student B.
+SmartCareer is an intent-based career guidance chatbot. It routes general questions to Gemini and career/technical knowledge questions to evidence retrieval. The retrieval layer reads authorized passages from Supabase PostgreSQL and uses pgvector cosine distance. The Streamlit interface displays retrieved source passages.
 
-## How it works
+## What was built since Week 3
 
-| Question | Backend behavior |
-| --- | --- |
-| General knowledge | The intent router selects the Gemini general-answer path. |
-| Career guidance | FastAPI checks passage permissions, Supabase pgvector ranks the permitted passages, and Gemini answers using the retrieved evidence. |
-| Current information or exact student statistics | The app explains which data source would be needed. |
+- Built a standalone SmartCareer RAG application with a Streamlit chat interface and FastAPI backend.
+- Added intent routing for greetings, general knowledge, career/knowledge retrieval, current-information requests and exact-dataset questions.
+- Connected Gemini for general responses and source-grounded answers, with an extractive mode for local testing.
+- Added a Supabase PostgreSQL knowledge catalogue and a separate pgvector chunk/embedding table.
+- Added 384-dimensional MiniLM embeddings and cosine-distance retrieval through pgvector.
+- Added student, mentor and admin demo identities with application-level passage visibility filtering; included a fictional private student fixture for access demonstrations.
+- Added a repeatable 10-question retrieval evaluation script and committed the CSV output with real top-result scores.
 
-Supabase stores the original documents and a separate index of 384-dimensional passage embeddings. The indexer and question search use the same local MiniLM embedding model. Set `RETRIEVAL_MODE=pgvector` to enable cosine search in PostgreSQL. For a quick database-only check, `RETRIEVAL_MODE=tfidf` reads the source table and ranks passages in Python.
+These are the features represented by the current repository and database evidence. The local demo is not a publicly deployed service.
+
+## Data and retrieval evidence
+
+See [DATA_AND_EVALUATION.md](DATA_AND_EVALUATION.md) for the 15-document inventory, reference sources and provenance; JSONB metadata fields and live sample rows (source, date, category); cleaning/validation procedure and its evidence limitations; chunking and embedding settings; all 10 evaluation questions and actual results; and proposed follow-up robustness tests.
+
+**Verified evaluation path:** evaluate_retrieval.py imports and calls backend.semantic_search.search() directly. That function connects to Supabase PostgreSQL and executes the pgvector <=> cosine-distance operator against smartcareer_chunks.embedding. It calculates similarity as 1 - distance, filters to distance <= 0.70, and returns up to four matches. The evaluation records the first three. This is a direct pgvector-path evaluation, not the TF-IDF fallback.
+
+The current 10-question set achieved 10/10 Hit@1 and 10/10 Hit@3. This is a small hand-authored test set, not a claim of general chatbot accuracy. Paraphrase and out-of-scope questions listed in the evidence document are proposed follow-up tests and have not yet been scored.
 
 ## Run locally on Windows
 
-Use PowerShell from the repository root. Install the requirements in an active virtual environment and create a local `.env` if needed.
+Use PowerShell from the repository root. Install requirements in an active virtual environment and create a local .env if needed.
 
-```powershell
-python -m pip install -r requirements.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
+    python -m pip install -r requirements.txt
+    if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
-Run [supabase/advanced_rag.sql](supabase/advanced_rag.sql) in your own Supabase project's SQL Editor. Set the following in the local `.env`:
+Run supabase/advanced_rag.sql in your Supabase project's SQL Editor. Configure these settings in .env:
 
 | Setting | Local demo value |
 | --- | --- |
-| `APP_ENV` | `local` |
-| `AUTH_MODE` | `demo` |
-| `SUPABASE_DB_URL` | The project's PostgreSQL Session pooler URI |
-| `LLM_MODE` | `gemini` |
-| `GOOGLE_API_KEY` | Your Gemini API key |
-| `GEMINI_MODEL` | `gemini-3.1-flash-lite`, or an available model supporting structured output |
-| `RETRIEVAL_MODE` | `pgvector` |
-| `API_URL` | `http://127.0.0.1:8004` |
+| APP_ENV | local |
+| AUTH_MODE | demo |
+| SUPABASE_DB_URL | PostgreSQL Session pooler URI |
+| LLM_MODE | gemini |
+| GOOGLE_API_KEY | Your Gemini API key |
+| GEMINI_MODEL | gemini-3.1-flash-lite or a supported available model |
+| RETRIEVAL_MODE | pgvector |
+| API_URL | http://127.0.0.1:8004 |
 
-Keep the filled `.env` private. Set `LLM_MODE=extractive` to display retrieved passages without calling Gemini.
+Keep the filled .env private. Set LLM_MODE=extractive to show retrieved passages without Gemini generation.
 
-Import the seed documents, build the vector index, and start FastAPI. The first indexing run downloads the MiniLM model. Run the indexer again when the source documents change.
+Import knowledge and build/rebuild the vector index after source documents change:
 
-```powershell
-python .\import_knowledge.py
-python .\index_knowledge.py
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8004
-```
+    python .\import_knowledge.py
+    python .\index_knowledge.py
+    python -m uvicorn backend.main:app --host 127.0.0.1 --port 8004
 
-From a second terminal with the same environment active:
+In a second terminal:
 
-```powershell
-$env:API_URL = "http://127.0.0.1:8004"
-python -m streamlit run .\frontend.py --server.address 127.0.0.1 --server.port 8504
-```
+    $env:API_URL = "http://127.0.0.1:8004"
+    python -m streamlit run .\frontend.py --server.address 127.0.0.1 --server.port 8504
 
-Open [Streamlit](http://127.0.0.1:8504) and check that the sidebar reports Gemini and Supabase pgvector.
+Open http://127.0.0.1:8504. This localhost address is accessible only on the machine running the app.
 
-## Mentor demo
+## Mentor demo checks
 
-| Ask | What to check |
+| Ask | Expected behavior |
 | --- | --- |
-| What causes a rainbow? | A general answer without SmartCareer source cards |
-| What Python and SQL skills should I learn for data analysis? | A career answer with retrieved source cards |
-| What does Aster's private Python and SQL study plan recommend? | Student A can see the fictional plan. Student B cannot. |
+| What causes a rainbow? | General answer without SmartCareer source cards |
+| What Python and SQL skills should I learn for data analysis? | Knowledge retrieval with source passages |
+| What does Aster's private Python and SQL study plan recommend? | Student A can access the fictional fixture; Student B should not |
 
-The earlier Supabase + TF-IDF demo returned HTTP 200 for both fictional accounts and excluded Student A's private plan for Student B. The pgvector path should be verified against your Supabase project using the steps above. This repository is a local internship demo using fictional fixtures.
+**Security note:** The current demo uses application-level filtering in the backend. Do not interpret this demo fixture as proof that production Supabase RLS policies for individual student records are configured. The private student plan is fictional.
