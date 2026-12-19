@@ -1,0 +1,11 @@
+﻿question_id,question,expected_source,top1_document,top1_similarity,top2_document,top2_similarity,top3_document,top3_similarity,result
+Q01,What are the main foundations a beginner should learn in Python?,Python learning foundations,Python learning foundations,0.7794,Python data structures overview,0.6100,Python functions and modules,0.4238,HIT
+Q02,"Which Python collection types should I practise, and what are they used for?",Python data structures overview,Python data structures overview,0.6053,Python learning foundations,0.4216,Python functions and modules,0.4207,HIT
+Q03,How do Python functions and modules help organise reusable code?,Python functions and modules,Python functions and modules,0.8390,Python data structures overview,0.4346,Python learning foundations,0.4085,HIT
+Q04,Which SQL operations are useful for a beginner data analyst?,SQL and data analyst study guidance,SQL and data analyst study guidance,0.5973,PostgreSQL querying with SELECT,0.4960,Fictional student A study plan,0.4291,HIT
+Q05,"How can I retrieve, filter and sort rows in PostgreSQL?",PostgreSQL querying with SELECT,PostgreSQL querying with SELECT,0.4031,,,,,HIT
+Q06,What can pandas DataFrames help me do during data analysis?,Pandas getting started,Pandas getting started,0.7168,Python learning foundations,0.3685,Fictional student A study plan,0.3094,HIT
+Q07,What is the basic workflow for supervised machine learning?,Scikit-learn supervised learning,Scikit-learn supervised learning,0.5568,Python learning foundations,0.3830,SQL and data analyst study guidance,0.3492,HIT
+Q08,How do I create an API endpoint with request validation in Python?,FastAPI request and response basics,FastAPI request and response basics,0.5380,,,,,HIT
+Q09,How does a RAG application retrieve context before generating an answer?,LangChain retrieval-augmented generation,LangChain retrieval-augmented generation,0.5292,,,,,HIT
+Q10,How can embeddings be stored and searched in Supabase PostgreSQL?,Supabase vector columns,Supabase vector columns,0.6854,,,,,HIT
