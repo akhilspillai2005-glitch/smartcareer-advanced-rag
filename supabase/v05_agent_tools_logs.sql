@@ -7,7 +7,7 @@ create table if not exists public.agent_action_logs (
     actor text not null,
     tool_name text not null,
     input_summary jsonb not null default '{}'::jsonb,
-    status text not null check (status in ('success', 'error')),
+    status text not null check (status in ('success', 'error', 'rejected')),
     result_summary jsonb not null default '{}'::jsonb,
     error_type text,
     created_at timestamptz not null default now()
