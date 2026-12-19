@@ -69,7 +69,7 @@ Open http://127.0.0.1:8504. This localhost address is accessible only on the mac
 
 ## V0.5 — Agent Tools + Logs
 
-See [V0.5_AGENT_TOOLS_AND_LOGS.md](V0.5_AGENT_TOOLS_AND_LOGS.md) for the V0.5 implementation and evidence. Added three allow-listed, read-only LangChain tools over `smartcareer_knowledge`, a Supabase `agent_action_logs` migration, and five reproducible pytest cases covering successful search/logging, missing-source handling, category listing, input validation, and parameterized SQL. Apply `supabase/v05_agent_tools_logs.sql` before invoking the tools against Supabase. The tests use a fake database and are not evidence of a live Supabase run. The tools are callable LangChain tools; an autonomous LangGraph workflow and integration into the existing chat route are not claimed.
+See [V0.5_AGENT_TOOLS_AND_LOGS.md](V0.5_AGENT_TOOLS_AND_LOGS.md) for the V0.5 implementation and [V0.5_TEST_EXECUTION_REPORT.md](V0.5_TEST_EXECUTION_REPORT.md) for per-test results, corrections, the action-log DDL, a tool-function excerpt, test-captured audit payloads, live database verification, and the exact logging scope. Added three allow-listed, read-only LangChain tools over `smartcareer_knowledge`, a Supabase `agent_action_logs` migration, and five reproducible pytest cases covering successful search/logging, missing-source handling, category listing, input validation, and parameterized SQL. Apply `supabase/v05_agent_tools_logs.sql` before invoking the tools against Supabase. The tests use a fake database and are not evidence of a live Supabase run. The tools are callable LangChain tools; an autonomous LangGraph workflow and integration into the existing chat route are not claimed.
 
 Run the V0.5 unit tests:
 
