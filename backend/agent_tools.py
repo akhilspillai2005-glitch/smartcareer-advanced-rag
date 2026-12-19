@@ -124,12 +124,36 @@ class AgentToolService:
             "content": content,
         }
 
+    def _log_rejected_input(self, tool_name: str, input_summary: dict, error: Exception):
+        """Persist validation failures without executing the requested data query."""
+        with self.connect_fn(self.db_url, sslmode="require", connect_timeout=10) as conn:
+            conn.execute(
+                LOG_SQL,
+                (
+                    self.run_id, self.actor, tool_name,
+                    json.dumps(input_summary, ensure_ascii=False),
+                    "rejected", json.dumps({"returned": 0}),
+                    type(error).__name__,
+                ),
+            )
+            conn.commit()
+
     def search_knowledge(self, query: str, limit: int = 5):
-        query = query.strip()
-        if len(query) < 2 or len(query) > 300:
-            raise ValueError("query must contain 2 to 300 characters")
-        if not 1 <= limit <= 10:
-            raise ValueError("limit must be between 1 and 10")
+        raw_query = str(query)
+        query = raw_query.strip()
+        try:
+            if len(query) < 2 or len(query) > 300:
+                raise ValueError("query must contain 2 to 300 characters")
+            if not 1 <= limit <= 10:
+                raise ValueError("limit must be between 1 and 10")
+        except (ValueError, TypeError) as exc:
+            # Keep only a bounded input sample in the audit trail.
+            self._log_rejected_input(
+                "search_knowledge",
+                {"query": raw_query[:100], "limit": str(limit)[:20]},
+                exc,
+            )
+            raise
         pattern = f"%{query}%"
         return self._execute_and_log(
             "search_knowledge",
@@ -140,9 +164,16 @@ class AgentToolService:
         )
 
     def get_source_details(self, title: str):
-        title = title.strip()
+        raw_title = str(title)
+        title = raw_title.strip()
         if len(title) < 2 or len(title) > 200:
-            raise ValueError("title must contain 2 to 200 characters")
+            exc = ValueError("title must contain 2 to 200 characters")
+            self._log_rejected_input(
+                "get_source_details",
+                {"title": raw_title[:100]},
+                exc,
+            )
+            raise exc
         return self._execute_and_log(
             "get_source_details",
             {"title": title[:100]},
