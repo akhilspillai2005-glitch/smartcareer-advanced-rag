@@ -42,12 +42,13 @@ VALUES (%s, %s, %s, %s::jsonb, %s, %s, %s)
 
 
 class SearchKnowledgeInput(BaseModel):
-    query: str = Field(min_length=2, max_length=300)
-    limit: int = Field(default=5, ge=1, le=10)
+    # Length/range checks run inside the service so rejected attempts can be audited.
+    query: str
+    limit: int = 5
 
 
 class SourceTitleInput(BaseModel):
-    title: str = Field(min_length=2, max_length=200)
+    title: str
 
 
 class AgentToolService:
